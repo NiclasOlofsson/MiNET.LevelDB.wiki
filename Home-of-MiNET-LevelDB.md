@@ -1,7 +1,11 @@
 This wiki just contain random knowledge about LevelDB, in general
 
-# File structure
+# Structure of files
+[[Log files]]  
+[[Table files]]  
 
-[LogFiles]
-[TableFiles]
-[GenerationsAndCompacting]
+# General algorithmic information
+[[Generations and compacting]]  
+
+
+
