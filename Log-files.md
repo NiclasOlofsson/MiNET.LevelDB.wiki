@@ -13,4 +13,16 @@ A log file contain x number of blocks with a fixed size (32KB) and _optionally_ 
 
 ## User content
 
-The user content is structured span multiple records. For actual log files (not manifest) the user content is 
+The user content is structured span multiple records. For actual log files (not manifest) the user content is organzied as batches in the following format
+
+    batch :=
+        sequence number: uint64
+        operations count: uint16
+        operations*
+    operation :=
+        record type: uint8 // One of PUT, DELETE
+        key lenght: varint64
+        key: uint8[key lenght]
+        data lenght: varint64 // Only if PUT
+        data: uint8[data lenght] // Only if PUT
+
