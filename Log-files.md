@@ -26,4 +26,12 @@ The user data structured span multiple records (fragments). For actual log files
         data lenght: varint64 // Only if PUT
         data: uint8[data lenght] // Only if PUT
 
-MiNET LevelDB will cache user data in this format in the current "mem table".
+MiNET LevelDB will cache user data in a dictionary with operation as the value.
+
+## Updating data
+
+All batches of operations on the log file recieve a new sequence number guaranteed to be higher than any previous sequence numbers. This ensures that operations on the storage will not interfere with ongoing transactions. In theory this could enable the database to work concurrently and still maintain integrity.
+
+## Searching data
+
+The database will scan the cached operations grouped by sequence number ordered by sequence number, in descending order. The original LevelDB use skip lists to store the datastructure, however MiNET LevelDB use a simple dictionary with the original user key as the key for the dictionary since performance has been _good enough_ so far.
