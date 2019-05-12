@@ -11,9 +11,9 @@ A log file contain x number of blocks with a fixed size (32KB) and _optionally_ 
     MIDDLE == 3
     LAST == 4
 
-## User content
+## User data
 
-The user content is structured span multiple records. For actual log files (not manifest) the user content is organzied as batches in the following format
+The user data structured span multiple records (fragments). For actual log files (not manifest) the user content is organzied as batches of operations in the following format
 
     batch :=
         sequence number: uint64
@@ -26,3 +26,4 @@ The user content is structured span multiple records. For actual log files (not 
         data lenght: varint64 // Only if PUT
         data: uint8[data lenght] // Only if PUT
 
+MiNET LevelDB will cache user data in this format in the current "mem table".
