@@ -1,8 +1,57 @@
 [Original notes on table format](https://github.com/google/leveldb/blob/master/doc/table_format.md)
 
-LevelDB stor data in stored table files in levels 0..max-level. Each level increase the table file size by a factor of 10.
+LevelDB stor data in stored table files in levels 0..max-level. Each level increase the table file size by a factor of 10. Table files use the extension `.tbl`and they are numbered sequentially and increased automatically. Files are merged, and old files removed when compacting happens.
 
 ## Table file format
 
+A table file contain several sections of data in the following layout
 
+    [data block 1]
+    [data block 2]
+    ...
+    [data block N]
+
+    [meta block 1]
+    ...
+    [meta block K]
+    [metaindex block]
+
+    [index block]
+
+    [Footer]        (fixed size; starts at file_size - sizeof(Footer))
+
+## BlockHandle
+
+A block handle points to a position and lenght of a block of data in the file.
+
+    block_handle :=
+        offset:   varint64
+        size:     varint64
+
+## Data blocks
+
+The sequence of key/value pairs in the file are stored in sorted order and partitioned into a sequence of data blocks.  These blocks come one after another at the beginning of the file.
+
+## Meta and metaindex blocks
+
+After data blocks we find a set of meta blocks. The supported meta block types are described below.
+
+The metaindex block contains one entry for every other meta block where the key is the name of the meta block and the value is a BlockHandle pointing to that meta block. This block follow immediate afer all the meta blocks themselves.
+
+## Index block
+
+The index block contains one entry per data block, where the key is a string >= last key in that data block and before the first key in the successive data block.  The value is the BlockHandle for the data block.
+
+## Footer
+
+At the very end of the file is a fixed length footer that contains the BlockHandle of the metaindex and index blocks as well as a magic number.
+
+    footer :=
+        metaindex_handle: block_handle;     // Block handle for metaindex
+        index_handle:     block_handle;     // Block handle for index
+        padding:          zero*;            // zeroed bytes to make fixed length
+                                            // (40==2*BlockHandle::kMaxEncodedLength)
+        magic:            fixed64;          // == 0xdb4775248b80fb57 (little-endian)
+
+When reading a table file, this is what we start with. From this we get the index handle that we use to search for a key (using min, max search), and then read the actual data block.
 
