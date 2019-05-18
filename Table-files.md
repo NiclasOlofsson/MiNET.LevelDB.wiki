@@ -20,6 +20,15 @@ A table file contain several sections of data in the following layout
 
     [Footer]        (fixed size; starts at file_size - sizeof(Footer))
 
+The format in formal specification (individual types described below)
+
+    table_file :=
+        data = data_block*
+        metaindex = metaindex
+        index = block_index
+        footer = footer;
+
+
 ## BlockHandle
 
 A block handle points to a position and lenght of a block of data in the file.
@@ -54,9 +63,11 @@ The restart index is used to compress key stored in the data block. Since data i
 
 ## Meta and metaindex blocks
 
-After data blocks we find a set of meta blocks. The supported meta block types are described below.
+After data blocks we find a set of meta blocks. The supported meta block types are described in the original documentation and I won't go into it here.
 
 The metaindex block contains one entry for every other meta block where the key is the name of the meta block and the value is a BlockHandle pointing to that meta block. This block follow immediate afer all the meta blocks themselves.
+
+Notice that the key in the index in this case is an UTF8 encoded string containing the name of the meta block.
 
 ## Index block
 
