@@ -34,4 +34,10 @@ All batches of operations on the log file recieve a new sequence number guarante
 
 ## Searching data
 
-The database will scan the cached operations grouped by sequence number ordered by sequence number, in descending order. The original LevelDB use skip lists to store the datastructure, however MiNET LevelDB use a simple dictionary with the original user key as the key for the dictionary since performance has been _good enough_ so far.
+The database will scan the cached operations grouped by sequence number ordered by sequence number, in descending order. The original LevelDB use skip lists to store the datastructure, however MiNET LevelDB use a simple dictionary with the original user key as the key for the dictionary since performance has been _good enough_ so far. The memtable will only contain the last version of a record (it will overwrite earlier memory versions).
+
+## Immutable memtable and compacting memtables
+
+When the current log file exceed the allowed size (2MB default in LevelDB) a background process will create a new current memtable, store the old memtable as an immutable memtable, and eventually write the immutable memtable to a new level 9 table file. The format of this level 0 table follow normal table files. After it is written, it generate a new version for the database, and remove the immutable memtable.
+
+
