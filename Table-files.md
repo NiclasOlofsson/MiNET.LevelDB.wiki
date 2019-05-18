@@ -32,7 +32,25 @@ The [varints](https://developers.google.com/protocol-buffers/docs/encoding#varin
 
 ## Data blocks
 
-The sequence of key/value pairs in the file are stored in sorted order and partitioned into a sequence of data blocks.  These blocks come one after another at the beginning of the file.
+The sequence of key/value pairs in the file are stored in sorted order and partitioned into a sequence of data blocks.  These blocks come one after another with start at the beginning of the file.
+
+    data_block:= 
+        block_data = data*;
+        restart_index = restart_index;
+    
+    data :=
+        shared = varint64;
+        non_shared = varint64;
+        data_size = varint64;
+        user_data = byte[data_size];
+    
+    restart_index :=
+        restart_points = uint32[count];
+        count = uint32;
+ 
+### Restart indexes and key compression
+
+The restart index is used to compress key stored in the data block. Since data is stored in sorted order it allows for parts of the keys to share bytes with the previous key. To make scanning fast, restartpoints are stored at even intervalls, and at that point the full key is stored. This can then be used to jump between blocks of data for faster search.
 
 ## Meta and metaindex blocks
 
@@ -48,8 +66,8 @@ The index block contains one entry per data block, where the key is a string >= 
         indexes = index*;
         restart_index = restart_index;
     
-    restart_index;
-        restart_points = uint32*;
+    restart_index :=
+        restart_points = uint32[count];
         count = uint32;
     
     index :=
@@ -68,8 +86,8 @@ At the very end of the file is a fixed length footer that contains the BlockHand
         metaindex_handle: block_handle;     // Block handle for metaindex
         index_handle:     block_handle;     // Block handle for index
         padding:          zero*;            // zeroed bytes to make fixed length
-                                            // (40==2*BlockHandle::kMaxEncodedLength)
-        magic:            fixed64;          // == 0xdb4775248b80fb57 (little-endian)
+                                            // (40==2*sizeof(BlockHandle max length)
+        magic:            fixed64;          // == 0xdb4775248b80fb57
 
 When reading a table file, this is what we start with. From this we get the index handle that we use to search for a key (using min, max search), and then read the actual data block.
 
