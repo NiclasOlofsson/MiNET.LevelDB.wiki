@@ -28,6 +28,8 @@ A block handle points to a position and lenght of a block of data in the file.
         offset:   varint64
         size:     varint64
 
+The [varints](https://developers.google.com/protocol-buffers/docs/encoding#varints) are regular formatted google style varints from protobuf.
+
 ## Data blocks
 
 The sequence of key/value pairs in the file are stored in sorted order and partitioned into a sequence of data blocks.  These blocks come one after another at the beginning of the file.
@@ -40,7 +42,23 @@ The metaindex block contains one entry for every other meta block where the key 
 
 ## Index block
 
-The index block contains one entry per data block, where the key is a string >= last key in that data block and before the first key in the successive data block.  The value is the BlockHandle for the data block.
+The index block contains one entry per data block, where the key is a string >= last key in that data block and before the first key in the successive data block.  The value is the BlockHandle for the data block. It ends with a restart index.
+
+    block_index := 
+        indexes = index*;
+        restart_index = restart_index;
+    
+    restart_index;
+        restart_points = uint32*;
+        count = uint32;
+    
+    index :=
+        shared = varint64;
+        non_shared = varint64;
+        size = varint64;
+        data_handle = block_handle;
+
+This is essentially the same format as for a regular data block above.
 
 ## Footer
 
