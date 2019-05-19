@@ -5,6 +5,7 @@ This wiki just contain random knowledge about LevelDB, in general
 [[Table files]]  
 
 # General algorithmic information
+[[Search and find key(s)]]  
 [[Generations and compacting]]  
 
 
