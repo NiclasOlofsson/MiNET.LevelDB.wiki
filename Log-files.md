@@ -17,7 +17,7 @@ The user data structured span multiple records (fragments). For actual log files
 
     batch :=
         sequence number: uint64
-        operations count: uint16
+        operations count: uint32
         operations*
     operation :=
         record type: uint8 // One of PUT, DELETE
